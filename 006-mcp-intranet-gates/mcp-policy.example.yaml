@@ -1,0 +1,74 @@
+# MCP 网关策略表示例（文章《MCP 进内网：闸门怎么补》配套）
+# 用法：网关启动时加载，支持热更新；查不到的 server 或 tool 一律拒绝。
+# 说明：字段结构可直接照抄，取值请按自己公司的审批口径改。
+
+version: 3
+updatedAt: 2026-12-24
+updatedBy: 平台架构组
+
+servers:
+  - name: erp-mcp
+    version: 2.3.1
+    digest: sha256:9f2c8a1d...          # 镜像或包的实际摘要，必须与审批时一致
+    owner: 供应链平台组
+    approvedBy: 架构评审会-2026-11-28
+    approvedToolSnapshot: snapshots/erp-mcp-2026-11-28.json  # tools/list 快照，用于比对
+    egress:
+      allow: [erp-internal.corp:8443]  # 出网白名单，按域名+端口
+    credentials:
+      ref: secret/erp-mcp-reader       # 独立凭据，最小 scope
+      scopes: [erp.contract.read, erp.order.read]
+
+    tools:
+      - name: contract.extract_fields
+        risk: draft                    # read | draft | write | money
+        allow: [procurement, legal]
+        rateLimit: 60/m
+        requireApproval: false
+        ownershipCheck: contract       # 由工具方法内的 OwnershipChecker 执行
+
+      - name: order.create
+        risk: write
+        allow: [procurement]
+        rateLimit: 10/m
+        requireApproval: true
+        approvalRole: dept-manager
+        idempotencyKey: [bizNo]
+        ownershipCheck: order
+
+      - name: payment.submit
+        risk: money
+        allow: [finance-lead]
+        rateLimit: 5/m
+        requireApproval: true
+        requireStepUp: true            # 二次认证
+        approvalRole: finance-controller
+        idempotencyKey: [bizNo, payeeAccount]
+
+  - name: oa-mcp
+    version: 1.8.0
+    digest: sha256:4b7e02cc...
+    owner: 行政信息化组
+    approvedBy: 架构评审会-2026-12-05
+    approvedToolSnapshot: snapshots/oa-mcp-2026-12-05.json
+    egress:
+      allow: [oa-internal.corp:8443]
+    credentials:
+      ref: secret/oa-mcp-reader
+      scopes: [oa.approval.read]
+    tools:
+      - name: approval.query
+        risk: read
+        allow: [procurement, legal, finance]
+        rateLimit: 120/m
+        requireApproval: false
+
+# 拒绝时的默认错误码，客户端按这个处理
+denyCodes:
+  TOOL_NOT_ALLOWED: 403        # 策略表里没有这个工具
+  SERVER_NOT_APPROVED: 403     # 服务端未审批或摘要不一致
+  ROLE_NOT_ALLOWED: 403        # 角色不在允许列表
+  PROTOCOL_MISMATCH: 400       # 头部与请求体不一致
+  ORIGIN_INVALID: 403          # 来源头非法（防域名重绑定）
+  APPROVAL_REQUIRED: 428       # 需要人工确认，返回操作单号
+  AUDIT_UNAVAILABLE: 503       # 审计写不进去，直接不放行

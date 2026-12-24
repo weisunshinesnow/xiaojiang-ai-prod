@@ -1,0 +1,17 @@
+项,影响范围,怎么确认,怎么改,严重度
+JDK 17 起步,全部模块,pom 里 java.version / java -version,升到 JDK 21（21 是建议值，17 是底线）,硬拦
+Spring Boot 4 基线,全部模块,parent 版本号,4.1.x 或 4.2.x（别落 4.0）,硬拦
+Jakarta 命名空间,用到 servlet/annotation 的代码,全局搜 javax.,改成 jakarta.,硬拦
+Jackson 3 包名,自定义序列化/反序列化,搜 com.fasterxml.jackson,换成 tools.jackson；或改用 JsonHelper,高
+自定义 ObjectMapper,JSON 配置类,搜 @Bean 里的 ObjectMapper,按 Jackson 3 重建，别再复用一个 2.x 的 mapper,高
+@MockBean 移除,单元测试,搜 @MockBean,换 @MockitoBean,中
+starter-web 改名,依赖坐标,搜 spring-boot-starter-web,换 spring-boot-starter-webmvc,中
+Web 测试拆模块,切片测试,搜 @WebMvcTest,引 spring-boot-webmvc-test 模块,中
+Spring Cloud 版本线,网关/配置/注册中心,BOM 版本,Boot 4 配 2025.1（Oakwood）或 2026.0（Paddington）,硬拦
+Bus 并入 Stream,用 Bus 广播配置刷新,搜 spring-cloud-bus,坐标不变，但 2026.0 起要复查配置,中
+ChatModel.call 不再跑工具,Agent / 工具调用,搜 chatModel.call(,改成 ChatClient 调用，工具循环在 advisor 里,高
+ChatMemory 要会话 id,多轮对话,日志里 IllegalArgumentException,每次调用传 ChatMemory.CONVERSATION_ID,高
+JDBC 会话表加 sequence_id,用 JDBC 存会话,建表 SQL,加 sequence_id 列（升级说明给了脚本）,高
+OpenAI 工具 schema 默认非 strict,工具参数校验,看模型是否乱填参数,options 里显式 strict(true),中
+Anthropic maxTokens 默认 4096,输出长度与成本,对比 1.x 的 500,需要短就显式设回 500,低
+MCP 传输 SSE → streamable HTTP,MCP 客户端/服务端,搜 sse 传输,换 streamable HTTP（已是默认）,中

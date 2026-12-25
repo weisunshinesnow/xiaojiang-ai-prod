@@ -1,9 +1,10 @@
 // 文章《MCP 进内网：闸门怎么补》配套示例：MCP 网关策略过滤器
 // 这是可读的示例实现，不是可直接编译运行的成品：
 //   1) 省略了 import、异常处理、指标埋点；
-//   2) McpPolicyRegistry / AuditSink / IdentityResolver / OwnershipChecker 需要按自家平台实现；
-//   3) 头部与 body 的一致校验此处只示意位置，真实实现要读 body 做比对（见 checkConsistency）。
-// 设计要点见 005/006 两篇文章：策略查不到就拒绝；先写审计再放行；网关不解析 body 做路由。
+//   2) McpPolicyRegistry / AuditSink / IdentityResolver 需要按自家平台实现；
+//   3) 头体一致性的强制校验在解析 body 的 MCP 服务端（错误码 -32020）；
+//      网关这层可选，要做就得缓冲 body，见 checkConsistency 占位。
+// 设计要点：策略查不到就拒绝；先写审计再放行；网关靠请求头路由。
 
 package com.example.mcp.gateway;
 
@@ -32,7 +33,7 @@ public class McpPolicyFilter implements GlobalFilter, Ordered {
         String proto = exchange.getRequest().getHeaders().getFirst("MCP-Protocol-Version");
         String origin = exchange.getRequest().getHeaders().getFirst("Origin");
 
-        // 1) 来源头校验：非法即 403（防域名重绑定）
+        // 1) 来源头校验：非法即 403（防 DNS rebinding）
         if (!originAllowed(origin)) {
             return reject(exchange, "ORIGIN_INVALID");
         }
@@ -62,9 +63,9 @@ public class McpPolicyFilter implements GlobalFilter, Ordered {
             return reject(exchange, decision.reason());
         }
 
-        // 5) 头部与请求体一致校验（真实实现需读 body 比对工具名）
+        // 5) 可选的网关侧头体一致性校验（需缓冲 body）；不做则由 MCP 服务端强制，失败返回 400/-32020
         if (!checkConsistency(exchange, name)) {
-            return reject(exchange, "PROTOCOL_MISMATCH");
+            return reject(exchange, "HEADER_MISMATCH");
         }
 
         // 6) traceId 与身份注入下游，业务日志与审计用同一个 id
@@ -84,7 +85,7 @@ public class McpPolicyFilter implements GlobalFilter, Ordered {
     }
 
     private boolean checkConsistency(ServerWebExchange exchange, String headerName) {
-        // 见 McpConsistencyChecker：解析 body 的 method/params.name 与头部逐项比对
+        // 可选：缓冲 body 后比对 method/params.name 与头部；默认不在网关解析 body，直接放行给服务端校验
         return true;
     }
 

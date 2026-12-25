@@ -5,7 +5,7 @@
 | 目录 | 文章 | 里面有什么 |
 |---|---|---|
 | [005-spring-ai-prod-gates](005-spring-ai-prod-gates/) | [Spring AI 2.0 接进采购与合同系统：Demo 能跑，上线要过的几道闸](https://blog.csdn.net/wei_wei10/article/details/172997363) | 19 项上线检查表、版本迁移清单、pom 三档判断脚本、最小接入 pom |
-| [006-mcp-intranet-gates](006-mcp-intranet-gates/) | MCP 进内网：闸门怎么补 | 21 项内网落地检查表、网关策略表 YAML、Spring Cloud Gateway 策略过滤器示例、审计样例 JSONL |
+| [006-mcp-intranet-gates](006-mcp-intranet-gates/) | [MCP 进内网：权限、审批、审计三件套怎么补](https://blog.csdn.net/wei_wei10/article/details/173044950) | 21 项内网落地检查表、网关策略表 YAML、Spring Cloud Gateway 策略过滤器示例、审计样例 JSONL |
 
 ## 约定
 

@@ -6,13 +6,14 @@
 |---|---|---|
 | [005-spring-ai-prod-gates](005-spring-ai-prod-gates/) | [Spring AI 2.0 接进采购与合同系统：Demo 能跑，上线要过的几道闸](https://blog.csdn.net/wei_wei10/article/details/172997363) | 19 项上线检查表、版本迁移清单、pom 三档判断脚本、最小接入 pom |
 | [006-mcp-intranet-gates](006-mcp-intranet-gates/) | [MCP 进内网：权限、审批、审计三件套怎么补](https://blog.csdn.net/wei_wei10/article/details/173044950) | 21 项内网落地检查表、网关策略表 YAML、Spring Cloud Gateway 策略过滤器示例、审计样例 JSONL |
+| [008-pdf-table-rag-checks](008-pdf-table-rag-checks/) | [PDF 表格拆完，答案就歪了：跨页表和合并格入库前怎么校验](https://blog.csdn.net/wei_wei10/article/details/173190655) | 15 项表格入库检查表、归一化表格 JSON 样例、纯标准库质检脚本 |
 
 ## 约定
 
 - 目录名 = 期号 + 英文短名，期号只用于目录排序，文章里不出现。
 - 每个目录内一份 README，写清每个文件解决什么问题、怎么跑、结论怎么读。
 - 只放能公开、能复现的东西：检查表、脚本、示例 pom、配置样例、示例数据。不放客户名、内网地址、真实单据数据、账号配置。
-- 目录按需增加：不是每篇文章都带目录，只有资产值得读者拿走、且正文里放不下时才补。
+- 目录按需增加：正文承诺完整版、资产可直接运行、活动要求代码资产，或已有目录顺手补齐时增加。
 - 数字口径以文章发布时为准；引用外部数据时注明来源。
 
 ## 说明
